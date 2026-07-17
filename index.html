@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gerenciamento Escolar</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --text: #1e293b;
+        }
+        body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+        input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .camera-box { border: 2px dashed #cbd5e1; padding: 10px; text-align: center; margin-bottom: 10px; position: relative; }
+        video, canvas { width: 100%; max-height: 200px; background: #000; display: none; border-radius: 4px; }
+        button { background: var(--primary); color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 5px; }
+        button.secondary { background: #64748b; }
+        .boletim-view { display: none; }
+        .boletim-header { display: flex; gap: 20px; margin-bottom: 20px; align-items: center; }
+        .boletim-foto { width: 120px; height: 150px; border: 1px solid #cbd5e1; object-fit: cover; border-radius: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+        th { background: #f1f5f9; }
+        .status { font-weight: bold; padding: 4px 8px; border-radius: 4px; display: inline-block; }
+        .APROVADO { background: #dcfce7; color: var(--success); }
+        .RECUPERAÇÃO { background: #fef9c3; color: var(--warning); }
+        .REPROVADO { background: #fee2e2; color: var(--danger); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- FORMULÁRIO DE CADASTRO -->
+    <div class="card">
+        <h2>📝 Cadastro do Aluno</h2>
+        <form id="cadastroForm">
+            <div class="grid-2">
+                <div class="form-group"><label>RA (Gerado Auto)</label><input type="text" id="ra" readonly></div>
+                <div class="form-group"><label>Série/Ano</label><input type="text" id="serie" required placeholder="Ex: 9º Ano A"></div>
+            </div>
+            <div class="form-group"><label>Nome Completo</label><input type="text" id="nome" required></div>
+            <div class="form-group"><label>Filiação (Pai ou Mãe)</label><input type="text" id="filiacao" required></div>
+
+            <!-- FOTO / HARDWARE -->
+            <div class="form-group">
+                <label>Foto do Aluno</label>
+                <div class="camera-box">
+                    <video id="video" autoplay playsinline></video>
+                    <canvas id="canvas"></canvas>
+                    <img id="imgPreview" style="width:100%; max-height:200px; object-fit:contain; display:none;">
+                    <p id="cameraStatus">Nenhuma foto capturada</p>
+                </div>
+                <div class="grid-2">
+                    <button type="button" class="secondary" id="btnIniciarCam">Ligar Câmera</button>
+                    <button type="button" class="secondary" id="btnCapturar" style="display:none;">Tirar Foto</button>
+                </div>
+                <input type="file" id="fileUpload" accept="image/*" style="margin-top: 10px;">
+            </div>
+
+            <!-- ENDEREÇO VIA CEP -->
+            <div class="grid-2">
+                <div class="form-group"><label>CEP</label><input type="text" id="cep" maxlength="9" placeholder="00000-000" required></div>
+                <div class="form-group"><label>Bairro</label><input type="text" id="bairro" required></div>
+            </div>
+            <div class="form-group"><label>Rua/Logradouro</label><input type="text" id="rua" required></div>
+            <div class="grid-2">
+                <div class="form-group"><label>Cidade</label><input type="text" id="cidade" required></div>
+                <div class="form-group"><label>UF</label><input type="text" id="uf" maxlength="2" required></div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group"><label>Número</label><input type="text" id="numero" required></div>
+                <div class="form-group"><label>Complemento</label><input type="text" id="complemento"></div>
+            </div>
+
+            <!-- NOTAS -->
+            <h3>📊 Notas</h3>
+            <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;"><i>Para ser aprovado, a média final deve ser 7.0 ou superior.</i></p>
+            <div class="grid-2">
+                <div class="form-group"><label>Matemática</label><input type="number" id="notaMat" min="0" max="10" step="0.1" required></div>
+                <div class="form-group"><label>Português</label><input type="number" id="notaPort" min="0" max="10" step="0.1" required></div>
+                <div class="form-group"><label>Ciências</label><input type="number" id="notaCien" min="0" max="10" step="0.1" required></div>
+                <div class="form-group"><label>História</label><input type="number" id="notaHist" min="0" max="10" step="0.1" required></div>
+            </div>
+
+            <button type="submit">Salvar Aluno e Gerar Boletim</button>
+        </form>
+    </div>
+
+    <!-- BUSCA E RELATÓRIO (BOLETIM) -->
+    <div class="card">
+        <h2>🔍 Consultar Boletim</h2>
+        <div class="form-group grid-2">
+            <input type="text" id="buscaRA" placeholder="Digite o RA do aluno">
+            <button type="button" id="btnBuscar">Buscar</button>
+        </div>
+        <div class="grid-2">
+            <button type="button" id="btnVerAlunos">Ver Alunos Cadastrados</button>
+            <button type="button" id="btnExportarDados" class="secondary">Exportar Dados</button>
+        </div>
+        <button type="button" id="btnImportarDados" class="secondary" style="margin-top: 10px;">Importar Dados</button>
+        <input type="file" id="importFile" accept=".json" style="display: none;">
+
+        <div id="listaAlunosArea" style="margin-top: 20px; display: none;">
+            <h3>Alunos Cadastrados:</h3>
+            <ul id="listaAlunos"></ul>
+        </div>
+
+        <div id="boletimArea" class="boletim-view">
+            <hr>
+            <div style="text-align: center;">
+                <h2>BOLETIM ESCOLAR</h2>
+            </div>
+            <div class="boletim-header">
+                <img id="bolFoto" class="boletim-foto" src="" alt="Foto do Aluno">
+                <div>
+                    <p><strong>RA:</strong> <span id="bolRA"></span></p>
+                    <p><strong>Nome:</strong> <span id="bolNome"></span></p>
+                    <p><strong>Série:</strong> <span id="bolSerie"></span></p>
+                    <p><strong>Filiação:</strong> <span id="bolFiliacao"></span></p>
+                </div>
+            </div>
+            <p><strong>Endereço:</strong> <span id="bolEndereco"></span></p>
+            
+            <table>
+                <thead>
+                    <tr><th>Matéria</th><th>Nota</th></tr>
+                </thead>
+                <tbody id="bolNotasCorpo"></tbody>
+            </table>
+            
+            <div style="margin-top: 15px; text-align: right;">
+                <h3>Média Final: <span id="bolMedia"></span></h3>
+                <h3>Status: <span id="bolStatus" class="status"></span></h3>
+            </div>
+            <button type="button" class="secondary" onclick="window.print()">🖨️ Imprimir Boletim</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
